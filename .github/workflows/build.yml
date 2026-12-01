@@ -1,0 +1,27 @@
+name: Build Lecture Presentation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Marp
+        run: npm install -g @marp-team/marp-cli
+      - name: Build PDF & PPTX
+        run: |
+          mkdir output
+          marp slides.md --pdf --allow-local-files -o output/Lecture.pdf
+          marp slides.md --pptx --allow-local-files -o output/Lecture.pptx
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Presentation-Files
+          path: output/
